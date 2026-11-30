@@ -6,11 +6,11 @@ export function part1(input) {
     for (const line of input) {
         const parts = line.split(" ");
 
-        const light = Aoc.sum([...parts[0].slice(1, -1)].map((char, index) => char == "#" ? Math.pow(2, index) : 0));
+        const light = FnLib.Array1D.sum([...parts[0].slice(1, -1)].map((char, index) => char == "#" ? Math.pow(2, index) : 0));
 
         const buttons = [];
         for (let i = 1; i < parts.length - 1; i++) {
-            buttons.push(Aoc.sum(parts[i].slice(1, -1).split(",").map(Number).map(value => Math.pow(2, value))));
+            buttons.push(FnLib.Array1D.sum(parts[i].slice(1, -1).split(",").map(Number).map(value => Math.pow(2, value))));
         }
 
         const queue = [{ "light": 0, "step": 0 }];
@@ -85,7 +85,7 @@ export async function part2(input) {
             )
         }, { "presol": true });
 
-        sum += Aoc.sum(Object.values(ilp.result.vars));
+        sum += FnLib.Array1D.sum(Object.values(ilp.result.vars));
     }
 
     return sum;

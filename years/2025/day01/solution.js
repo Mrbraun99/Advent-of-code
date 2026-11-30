@@ -5,7 +5,7 @@ export function part1(input) {
     for (const line of input) {
         const [_, direction, amount] = line.match(/^(L|R)(\d+)$/);
 
-        dial = Aoc.mod(dial + Number(amount) * { "R": 1, "L": -1 }[direction], 100);
+        dial = FnLib.Math.mod(dial + Number(amount) * { "R": 1, "L": -1 }[direction], 100);
 
         if (dial == 0) {
             zero_count++;
@@ -35,7 +35,7 @@ export function part2(input) {
         }
 
         zero_count += zero_cross;
-        dial = Aoc.mod(dial, 100);
+        dial = FnLib.Math.mod(dial, 100);
     }
 
     return zero_count;

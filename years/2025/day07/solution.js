@@ -29,5 +29,5 @@ export function part2(input) {
         }
     }
 
-    return Aoc.sum(Object.values(beams));
+    return FnLib.Array1D.sum(Object.values(beams));
 }

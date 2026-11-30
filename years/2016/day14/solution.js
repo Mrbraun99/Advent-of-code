@@ -1,7 +1,7 @@
 export function part1(input) {
     let valid_hashes = 0;
     const hashes = [];
-    for (let i = 0; i <= 1000; i++) hashes.push(MD5(input[0] + i));
+    for (let i = 0; i <= 1000; i++) hashes.push(FnLib.md5(input[0] + i));
 
     for (let i = 0; ; i++) {
         const match = hashes[i].match(/(.)\1\1/);
@@ -15,13 +15,13 @@ export function part1(input) {
             }
         }
 
-        hashes.push(MD5(input[0] + (i + 1001)));
+        hashes.push(FnLib.md5(input[0] + (i + 1001)));
     }
 }
 
 export function part2(input) {
     function hash(value) {
-        for (let i = 0; i <= 2016; i++) value = MD5(value);
+        for (let i = 0; i <= 2016; i++) value = FnLib.md5(value);
         return value;
     }
 

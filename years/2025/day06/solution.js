@@ -1,4 +1,6 @@
 export function part1(input) {
+    // TODO: AocInput
+    /*
     const problems = AocInput.VERTICAL_LINES(input, /\s+/);
 
     let sum = 0;
@@ -18,6 +20,7 @@ export function part1(input) {
     }
 
     return sum;
+    */
 }
 
 export function part2(input) {

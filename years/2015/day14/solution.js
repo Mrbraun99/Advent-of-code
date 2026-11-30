@@ -5,7 +5,7 @@ export function part1(input) {
         const [speed, fly, rest] = line.match(/\b\d+\b/g).map(v => parseInt(v));
 
         const distance = Math.floor(2503 / (fly + rest)) * (speed * fly) + (Math.min(2503 % (fly + rest), fly) * speed);
-        max_distance = max(max_distance, distance);
+        max_distance = Math.max(max_distance, distance);
     }
 
     return max_distance;

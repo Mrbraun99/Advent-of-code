@@ -1,4 +1,6 @@
 export function part1(input) {
+    // TODO: AocInput
+    /*
     let count = 0;
 
     for (const line of AocInput.HORIZONTAL_CHUNKS(input)[6]) {
@@ -16,6 +18,7 @@ export function part1(input) {
     }
 
     return count;
+    */
 }
 
 export function part2(input) {

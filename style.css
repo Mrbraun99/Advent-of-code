@@ -1,0 +1,166 @@
+:root {
+    --level-select-button-width: 50px;
+    --level-select-button-height: 50px;
+
+    --bg-color: #100F22;
+    --primary-green: #00cc00;
+    --dark-green: #005500;
+    --star-color: #ffff66;
+}
+
+body {
+    font-family: "Source Code Pro", monospace;
+    background-color: var(--bg-color);
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 200px;
+}
+
+#left-panel {
+    position: relative;
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 24px;
+}
+
+.text {
+    font-weight: bold;
+    color: var(--primary-green);
+    text-shadow: 0 0 2px var(--primary-green), 0 0 5px var(--primary-green);
+}
+
+.year-button {
+    width: 36px;
+    height: 36px;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    border-radius: 2px;
+    color: var(--bg-color);
+    background-color: var(--primary-green);
+    box-shadow: 0 2px 16px 0 var(--primary-green);
+}
+
+.year-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    box-shadow: none;
+}
+
+#calendar-panel {
+    display: grid;
+    grid-template-columns: repeat(5, var(--level-select-button-width));
+    grid-template-rows: repeat(5, var(--level-select-button-height));
+    grid-gap: 10px;
+}
+
+.calendar-button {
+    position: relative;
+    width: var(--level-select-button-width);
+    height: var(--level-select-button-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 14px 0;
+    font-family: inherit;
+    font-size: 20px;
+    cursor: pointer;
+    border: none;
+    border-radius: 2px;
+    font-weight: bold;
+    color: var(--bg-color);
+    background-color: var(--dark-green);
+    box-shadow: none;
+}
+
+.calendar-button[data-stars="1"] {
+    box-shadow: 0 2px 12px 0 var(--dark-green);
+}
+
+.calendar-button[data-stars="2"] {
+    background-color: var(--primary-green);
+    box-shadow: 0 2px 16px 0 var(--primary-green);
+}
+
+.button-stars {
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    right: 0;
+    font-size: 17px;
+    line-height: 1;
+    letter-spacing: 1px;
+    text-align: center;
+    color: var(--star-color);
+    text-shadow: 0 0 2px var(--bg-color), 0 0 4px var(--bg-color);
+    pointer-events: none;
+}
+
+#results-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+#right-panel {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.tree {
+    font-size: 37px;
+    letter-spacing: 5px;
+    line-height: 1.2;
+    transform: scaleY(1.2);
+    margin: 54px 0 84px 0;
+}
+
+.s1 {
+    color: yellow;
+}
+
+.s2 {
+    color: yellow;
+    text-shadow: 0 0 2px yellow, 0 0 5px yellow;
+}
+
+.s3 {
+    color: green;
+}
+
+.s4 {
+    color: orange;
+    text-shadow: 0 0 2px orange, 0 0 5px orange;
+}
+
+.s5 {
+    color: blue;
+    text-shadow: 0 0 2px blue, 0 0 5px blue;
+}
+
+.s6 {
+    color: red;
+    text-shadow: 0 0 2px red, 0 0 5px red;
+}
+
+.s7 {
+    color: white;
+}

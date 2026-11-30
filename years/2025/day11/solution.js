@@ -42,7 +42,7 @@ export function part1(input) {
 
     graph["you"].paths = 1;
     for (const node_name of topological_order.slice(topological_order.indexOf("you") + 1)) {
-        graph[node_name].paths = Aoc.sum(graph[node_name].predecessors.map(predecessor => graph[predecessor].paths));
+        graph[node_name].paths = FnLib.Array1D.sum(graph[node_name].predecessors.map(predecessor => graph[predecessor].paths));
     }
 
     return graph["out"].paths;
@@ -91,7 +91,7 @@ export function part2(input) {
 
     graph["svr"].paths = 1;
     for (const node_name of topological_order.slice(topological_order.indexOf("svr") + 1)) {
-        graph[node_name].paths = Aoc.sum(graph[node_name].predecessors.map(predecessor => graph[predecessor].paths));
+        graph[node_name].paths = FnLib.Array1D.sum(graph[node_name].predecessors.map(predecessor => graph[predecessor].paths));
 
         if (node_name == "fft" || node_name == "dac") {
             for (const [name, node] of Object.entries(graph)) {

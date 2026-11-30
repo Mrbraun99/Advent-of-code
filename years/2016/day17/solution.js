@@ -6,7 +6,7 @@ export function part1(input) {
 
         if (node.x == 3 && node.y == 3) return node.path;
 
-        const code = MD5(input + node.path).slice(0, 4);
+        const code = FnLib.md5(input + node.path).slice(0, 4);
 
         if (node.y != 0 && ['b', 'c', 'd', 'e', 'f'].includes(code[0])) queue.push({ "x": node.x, "y": node.y - 1, "path": node.path + "U" });
         if (node.y != 3 && ['b', 'c', 'd', 'e', 'f'].includes(code[1])) queue.push({ "x": node.x, "y": node.y + 1, "path": node.path + "D" });
@@ -27,7 +27,7 @@ export function part2(input) {
             continue;
         }
 
-        const code = MD5(input + node.path).slice(0, 4);
+        const code = FnLib.md5(input + node.path).slice(0, 4);
 
         if (node.y != 0 && ['b', 'c', 'd', 'e', 'f'].includes(code[0])) queue.push({ "x": node.x, "y": node.y - 1, "path": node.path + "U" });
         if (node.y != 3 && ['b', 'c', 'd', 'e', 'f'].includes(code[1])) queue.push({ "x": node.x, "y": node.y + 1, "path": node.path + "D" });

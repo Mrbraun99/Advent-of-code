@@ -1,4 +1,6 @@
 export function part1(input) {
+    // TODO: AocInput
+    /*
     const [input1, input2] = AocInput.HORIZONTAL_CHUNKS(input);
     const ranges = [];
 
@@ -21,9 +23,12 @@ export function part1(input) {
     }
 
     return fresh_ingridient_count;
+    */
 }
 
 export function part2(input) {
+    // TODO: AocInput
+    /*
     const [input1, input2] = AocInput.HORIZONTAL_CHUNKS(input);
     const ranges = [];
 
@@ -52,4 +57,5 @@ export function part2(input) {
     fresh_ingridient_count += end - start + 1;
 
     return fresh_ingridient_count;
+    */
 }

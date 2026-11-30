@@ -2,7 +2,7 @@ export function part1(input) {
     let password = "";
 
     for (let i = 0; ; i++) {
-        const hash = MD5(input[0] + i);
+        const hash = FnLib.md5(input[0] + i);
 
         if (hash.startsWith("00000")) {
             password += hash[5];
@@ -16,7 +16,7 @@ export function part2(input) {
 
     let counter = 0;
     for (let i = 0; ; i++) {
-        const hash = MD5(input[0] + i);
+        const hash = FnLib.md5(input[0] + i);
 
         if (hash.startsWith("00000") && ['0', '1', '2', '3', '4', '5', '6', '7'].includes(hash[5])) {
             if (password[parseInt(hash[5])] == null) {
