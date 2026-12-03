@@ -1,7 +1,7 @@
 //@solved
 export function part1(lines) {
     const { records } = Input.parse(lines, [
-        { "key": "records", "until": Input.EOF, "format": line => line.split(" ").map(value => parseInt(value)) }
+        { "key": "records", "repeat": Input.UNTIL_EOF, "format": line => line.split(" ").map(value => parseInt(value)) }
     ]);
 
     let safe_count = 0;
@@ -27,7 +27,7 @@ export function part1(lines) {
 //@solved
 export function part2(lines) {
     const { records } = Input.parse(lines, [
-        { "key": "records", "until": Input.EOF, "format": line => line.split(" ").map(value => parseInt(value)) }
+        { "key": "records", "repeat": Input.UNTIL_EOF, "format": line => line.split(" ").map(value => parseInt(value)) }
     ]);
 
     let safe_count = 0;

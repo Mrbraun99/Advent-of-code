@@ -1,7 +1,7 @@
 //@solved
 export function part1(lines) {
     const { grid } = Input.parse(lines, [
-        { "key": "grid", "until": Input.EOF, "format": line => line.split("") }
+        { "key": "grid", "repeat": Input.UNTIL_EOF, "format": line => line.split("") }
     ]);
 
     const size_x = FnLib.Array2D.getSizeX(grid);
@@ -38,7 +38,7 @@ export function part1(lines) {
 //@solved
 export function part2(lines) {
     const { grid } = Input.parse(lines, [
-        { "key": "grid", "until": Input.EOF, "format": line => line.split("") }
+        { "key": "grid", "repeat": Input.UNTIL_EOF, "format": line => line.split("") }
     ]);
 
     const size_x = FnLib.Array2D.getSizeX(grid);

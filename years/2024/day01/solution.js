@@ -1,7 +1,7 @@
 //@solved
 export function part1(lines) {
     const { input } = Input.parse(lines, [
-        { "key": "input", "until": Input.EOF, "format": (line) => line.split("   ").map(value => parseInt(value)) }
+        { "key": "input", "repeat": Input.UNTIL_EOF, "format": (line) => line.split("   ").map(value => parseInt(value)) }
     ]);
 
     const lists = FnLib.Array2D.transpose(input);
@@ -20,7 +20,7 @@ export function part1(lines) {
 //@solved
 export function part2(lines) {
     const { input } = Input.parse(lines, [
-        { "key": "input", "until": Input.EOF, "format": (line) => line.split("   ").map(value => parseInt(value)) }
+        { "key": "input", "repeat": Input.UNTIL_EOF, "format": (line) => line.split("   ").map(value => parseInt(value)) }
     ]);
 
     const lists = FnLib.Array2D.transpose(input);
