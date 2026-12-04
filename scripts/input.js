@@ -168,6 +168,7 @@ class Input {
         const var_types = {
             "str": { "regex": "(.*?)", "type_fn": (v) => v },
             "int": { "regex": "(-?\\d+)", "type_fn": (v) => parseInt(v, 10) },
+            "int[]": { "regex": "(-?\\d+(?:\\D+?-?\\d+)*?)", "type_fn": (v) => v.match(/-?\d+/g).map(n => parseInt(n, 10)) },
         };
 
         const conversion = {};
