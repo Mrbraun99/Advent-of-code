@@ -5,123 +5,160 @@ class Input {
 
     static parse(lines, rules, index = 0) {
         const data = {};
-
-        let section = null;
-        let rule_index = 0;
         let line_index = index;
+        let rule_index = 0;
 
-        while (true) {
-            if (rule_index >= rules.length) break;
-
-            const rule = rules[rule_index];
-
-            if (rule.hasOwnProperty('section') && rule.section != null) {
-                if (section != null) {
-                    throw new Error("Cannot open a new 'section' before closing the current one");
-                }
-
-                let repeat = (typeof rule.repeat == "function") ? rule.repeat(data) : rule.repeat;
-                if (repeat == Input.UNTIL_EOF) {
-                    repeat = null;
-                }
-
-                if (repeat == 0) {
-                    throw new Error("'section' repeat count must be greater than 0");
-                }
-
-                section = { "key": rule.section, "repeat": repeat, "rule_index": rule_index + 1, "object": {}, "separator": rule.separator ?? "" };
-                data[section.key] = [];
-                rule_index++;
-                continue;
+        function applyRule(rule, line_index, context) {
+            if (rule.key == null) {
+                throw new Error("Rule must define 'key'");
             }
 
-            if (rule.hasOwnProperty('section') && rule.section == null) {
-                if (section == null) {
+            const formatter = rule.format ?? ((input) => input);
+            const repeat = rule.repeat ?? Input.UNTIL_EOL;
+
+            if (repeat == Input.UNTIL_EOL) {
+                if (rule.key == "skip") {
+                    return line_index + 1;
+                }
+
+                context[rule.key] = formatter(lines[line_index]);
+                return line_index + 1;
+            }
+
+            if (repeat == Input.UNTIL_EOF) {
+                if (rule.key == "skip") {
+                    return lines.length;
+                }
+
+                context[rule.key] = [];
+
+                while (line_index < lines.length) {
+                    context[rule.key].push(formatter(lines[line_index]));
+                    line_index++;
+                }
+
+                return lines.length;
+            }
+
+            if (Number.isInteger(repeat) || typeof repeat == "function") {
+                const count = (typeof repeat == "function") ? repeat(context) : repeat;
+
+                if (!Number.isInteger(count) || count < 0) {
+                    throw new Error(`Invalid repeat count: ${count}`);
+                }
+
+                if (line_index + count > lines.length) {
+                    throw new Error("Not enough lines left for 'repeat'");
+                }
+
+                if (rule.key == "skip") {
+                    return line_index + count;
+                }
+
+                context[rule.key] = [];
+
+                for (let i = 0; i < count; i++) {
+                    context[rule.key].push(formatter(lines[line_index + i]));
+                }
+
+                return line_index + count;
+            }
+
+            if (typeof repeat == "object" && repeat.type == "UNTIL") {
+                if (rule.key == "skip") {
+                    while (line_index < lines.length && !repeat.fn(lines[line_index])) {
+                        line_index++;
+                    }
+
+                    return line_index;
+                }
+
+                context[rule.key] = [];
+
+                while (line_index < lines.length && !repeat.fn(lines[line_index])) {
+                    context[rule.key].push(formatter(lines[line_index]));
+                    line_index++;
+                }
+
+                return line_index;
+            }
+
+            throw new Error(`Invalid 'repeat' value: ${repeat}`);
+        }
+
+        function processSection(section_rules, line_index, config) {
+            const items = [];
+
+            let repeat = (typeof config.repeat == "function") ? config.repeat(data) : (config.repeat ?? Input.UNTIL_EOF);
+
+            if (!(repeat == Input.UNTIL_EOF || (Number.isInteger(repeat) && repeat > 0))) {
+                throw new Error(`Invalid section 'repeat' value: ${repeat}`);
+            }
+
+            while (line_index < lines.length) {
+                const item = {};
+
+                for (const section_rule of section_rules) {
+                    if (line_index >= lines.length) {
+                        throw new Error("Not enough lines left for 'section'");
+                    }
+
+                    line_index = applyRule(section_rule, line_index, item);
+                }
+
+                items.push(item);
+
+                if (repeat != Input.UNTIL_EOF) {
+                    repeat--;
+                    if (repeat == 0) break;
+                }
+
+                while (line_index < lines.length && lines[line_index] == config.separator) {
+                    line_index++;
+                }
+            }
+
+            if (repeat != Input.UNTIL_EOF && repeat > 0) {
+                throw new Error("Not enough lines left for 'repeat'");
+            }
+
+            return { "items": items, "line_index": line_index };
+        }
+
+        while (rule_index < rules.length) {
+            const rule = rules[rule_index];
+
+            if (rule.hasOwnProperty("section")) {
+                if (rule.section == null) {
                     throw new Error("Unexpected '{ section: null }' without an open section");
                 }
 
-                data[section.key].push(section.object);
-                section.object = {};
-
-                if (section.repeat != null) {
-                    section.repeat--;
+                if (rule.section == "skip") {
+                    throw new Error("'skip' is a reserved key");
                 }
 
-                if (section.repeat == null || section.repeat > 0) {
-                    rule_index = section.rule_index;
+                const close_index = rules.findIndex((rule, index) => index > rule_index && rule.hasOwnProperty("section"));
 
-                    while (line_index < lines.length && lines[line_index] == section.separator) {
-                        line_index++;
-                    }
-                } else {
-                    section = null;
-                    rule_index++;
+                if (close_index == -1) {
+                    throw new Error(`Section '${rule.section}' must be closed with { section: null }`);
                 }
 
+                if (rules[close_index].section != null) {
+                    throw new Error("Cannot open a new 'section' before closing the current one");
+                }
+
+                const result = processSection(rules.slice(rule_index + 1, close_index), line_index, { "repeat": rule.repeat ?? Input.UNTIL_EOF, "separator": rule.separator ?? "" });
+
+                data[rule.section] = result.items;
+                line_index = result.line_index;
+                rule_index = close_index + 1;
                 continue;
             }
 
             if (line_index >= lines.length) break;
 
-            if (rule.key == null) {
-                throw new Error("Rule must define 'key'");
-            }
-
-            const context = section ? section.object : data;
-            const target = (rule.key == "skip") ? {} : context;
-            const formatter = (rule.key == "skip") ? ((input) => input) : (rule.format ?? ((input) => input));
-            const repeat = rule.repeat ?? Input.UNTIL_EOL;
-
-            if (repeat == Input.UNTIL_EOL) {
-                target[rule.key] = formatter(lines[line_index]);
-                line_index++;
-                rule_index++;
-                continue;
-            }
-
-            if (repeat == Input.UNTIL_EOF) {
-                target[rule.key] = [];
-
-                while (line_index < lines.length) {
-                    target[rule.key].push(formatter(lines[line_index]));
-                    line_index++;
-                }
-
-                rule_index++;
-                continue;
-            }
-
-            if (typeof repeat == "number" || typeof repeat == "function") {
-                const count = (typeof repeat == "function") ? repeat(context) : repeat;
-
-                target[rule.key] = [];
-
-                for (let i = 0; i < count && line_index < lines.length; i++) {
-                    target[rule.key].push(formatter(lines[line_index]));
-                    line_index++;
-                }
-
-                rule_index++;
-                continue;
-            }
-
-            if (repeat.type == "UNTIL") {
-                target[rule.key] = [];
-
-                while (line_index < lines.length && !repeat.fn(lines[line_index])) {
-                    target[rule.key].push(formatter(lines[line_index]));
-                    line_index++;
-                }
-
-                if (line_index < lines.length) {
-                    line_index++;
-                }
-
-                rule_index++;
-                continue;
-            }
-
-            throw new Error(`Invalid 'repeat' value: ${repeat}`);
+            line_index = applyRule(rule, line_index, data);
+            rule_index++;
         }
 
         return data;
@@ -129,14 +166,19 @@ class Input {
 
     static template(pattern) {
         const var_types = {
-            str: { "regex": "(.*?)", "type_fn": (v) => v },
-            int: { "regex": "(-?\\d+)", "type_fn": (v) => parseInt(v, 10) },
+            "str": { "regex": "(.*?)", "type_fn": (v) => v },
+            "int": { "regex": "(-?\\d+)", "type_fn": (v) => parseInt(v, 10) },
         };
 
         const conversion = {};
         const regex_source = pattern.split(/(\{[^}]+\})/g).map((part) => {
             if (part.startsWith("{") && part.endsWith("}")) {
                 const [name, type = "str"] = part.slice(1, -1).split(":");
+
+                if (var_types[type] == null) {
+                    throw new Error(`Unknown template type: '${type}'`);
+                }
+
                 conversion[name] = type;
 
                 return `(?<${name}>${var_types[type].regex})`;
@@ -148,9 +190,14 @@ class Input {
         const regex = new RegExp(`^${regex_source}$`);
 
         return (line) => {
+            const match = regex.exec(line);
+            if (match == null) {
+                throw new Error(`Line "${line}" does not match pattern "${pattern}"`);
+            }
+
             const result = {};
 
-            for (const [name, value] of Object.entries(regex.exec(line).groups)) {
+            for (const [name, value] of Object.entries(match.groups ?? {})) {
                 result[name] = var_types[conversion[name]].type_fn(value);
             }
 
