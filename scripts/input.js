@@ -1,3 +1,7 @@
+class PatternNotMatch extends Error {
+    name = "PatternNotMatch";
+}
+
 class Input {
     static UNTIL_EOL = "UNTIL_EOL";
     static UNTIL_EOF = "UNTIL_EOF";
@@ -164,15 +168,15 @@ class Input {
         return data;
     }
 
-    static template(pattern) {
+    static template(pattern, input = null) {
         const var_types = {
-            "str": { "regex": "(.*?)", "type_fn": (v) => v },
-            "int": { "regex": "(-?\\d+)", "type_fn": (v) => parseInt(v, 10) },
-            "int[]": { "regex": "(-?\\d+(?:\\D+?-?\\d+)*?)", "type_fn": (v) => v.match(/-?\d+/g).map(n => parseInt(n, 10)) },
+            "str": { "regex": "(.*?)", "conversion_fn": (v) => v },
+            "int": { "regex": "(-?\\d+)", "conversion_fn": (v) => parseInt(v, 10) },
+            "int[]": { "regex": "(-?\\d+(?:\\D+?-?\\d+)*?)", "conversion_fn": (v) => v.match(/-?\d+/g).map(n => parseInt(n, 10)) },
         };
 
-        const conversion = {};
-        const regex_source = pattern.split(/(\{[^}]+\})/g).map((part) => {
+        const conversions = {};
+        const regex_pattern = pattern.split(/(\{[^}]+\})/g).map((part) => {
             if (part.startsWith("{") && part.endsWith("}")) {
                 const [name, type = "str"] = part.slice(1, -1).split(":");
 
@@ -180,7 +184,7 @@ class Input {
                     throw new Error(`Unknown template type: '${type}'`);
                 }
 
-                conversion[name] = type;
+                conversions[name] = type;
 
                 return `(?<${name}>${var_types[type].regex})`;
             }
@@ -188,21 +192,57 @@ class Input {
             return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         }).join("");
 
-        const regex = new RegExp(`^${regex_source}$`);
+        const regex = new RegExp(`^${regex_pattern}$`);
 
-        return (line) => {
-            const match = regex.exec(line);
+        const template_fn = (str) => {
+            const match = regex.exec(str);
+
             if (match == null) {
-                throw new Error(`Line "${line}" does not match pattern "${pattern}"`);
+                throw new PatternNotMatch(`Line "${str}" does not match pattern "${pattern}"`);
             }
 
             const result = {};
 
             for (const [name, value] of Object.entries(match.groups ?? {})) {
-                result[name] = var_types[conversion[name]].type_fn(value);
+                const conversion_fn = var_types[conversions[name]].conversion_fn;
+
+                result[name] = conversion_fn(value);
             }
 
             return result;
         };
+
+        if (input == null) {
+            return template_fn;
+        }
+
+        return template_fn(input);
+    }
+
+    static match(cases, input = null) {
+        const patterns = cases.map(([pattern, callback]) => ({
+            "match": Input.template(pattern),
+            "callback": callback
+        }));
+
+        const match_fn = (str) => {
+            for (const pattern of patterns) {
+                try {
+                    return pattern.callback(pattern.match(str));
+                } catch (error) {
+                    if (!(error instanceof PatternNotMatch)) {
+                        throw error;
+                    }
+                }
+            }
+
+            throw new PatternNotMatch(`Line "${str}" does not match any pattern`);
+        };
+
+        if (input == null) {
+            return match_fn;
+        }
+
+        return match_fn(input);
     }
 }
