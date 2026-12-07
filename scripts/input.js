@@ -171,8 +171,8 @@ class Input {
     static template(pattern, input = null) {
         const var_types = {
             "str": { "regex": "(.*?)", "conversion_fn": (v) => v },
-            "int": { "regex": "(-?\\d+)", "conversion_fn": (v) => parseInt(v, 10) },
-            "int[]": { "regex": "(-?\\d+(?:\\D+?-?\\d+)*?)", "conversion_fn": (v) => v.match(/-?\d+/g).map(n => parseInt(n, 10)) },
+            "int": { "regex": "([+-]?\\d+)", "conversion_fn": (v) => parseInt(v, 10) },
+            "int[]": { "regex": "([+-]?\\d+(?:\\D+?[+-]?\\d+)*?)", "conversion_fn": (v) => v.match(/[+-]?\d+/g).map(n => parseInt(n, 10)) },
         };
 
         const conversions = {};
