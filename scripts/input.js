@@ -175,8 +175,25 @@ class Input {
             "int[]": { "regex": "([+-]?\\d+(?:\\D+?[+-]?\\d+)*?)", "conversion_fn": (v) => v.match(/[+-]?\d+/g).map(n => parseInt(n, 10)) },
         };
 
+        let template_string;
+        let callback;
+
+        if (Array.isArray(pattern)) {
+            template_string = pattern[0];
+            callback = pattern[1] ?? ((p) => p);
+        } else if (typeof pattern == "string") {
+            template_string = pattern;
+            callback = (p) => p;
+        } else {
+            throw new Error("Parameter 'pattern' must be a string or an array");
+        }
+
+        if (typeof callback != "function") {
+            throw new Error("Template callback must be a function");
+        }
+
         const conversions = {};
-        const regex_pattern = pattern.split(/(\{[^}]+\})/g).map((part) => {
+        const regex_pattern = template_string.split(/(\{[^}]+\})/g).map((part) => {
             if (part.startsWith("{") && part.endsWith("}")) {
                 const [name, type = "str"] = part.slice(1, -1).split(":");
 
@@ -198,7 +215,7 @@ class Input {
             const match = regex.exec(str);
 
             if (match == null) {
-                throw new PatternNotMatch(`Line "${str}" does not match pattern "${pattern}"`);
+                throw new PatternNotMatch(`Line "${str}" does not match pattern "${template_string}"`);
             }
 
             const result = {};
@@ -209,7 +226,7 @@ class Input {
                 result[name] = conversion_fn(value);
             }
 
-            return result;
+            return callback(result);
         };
 
         if (input == null) {
@@ -220,15 +237,12 @@ class Input {
     }
 
     static match(cases, input = null) {
-        const patterns = cases.map(([pattern, callback]) => ({
-            "match": Input.template(pattern),
-            "callback": callback
-        }));
+        const patterns = cases.map(pattern => Input.template(pattern));
 
         const match_fn = (str) => {
             for (const pattern of patterns) {
                 try {
-                    return pattern.callback(pattern.match(str));
+                    return pattern(str);
                 } catch (error) {
                     if (!(error instanceof PatternNotMatch)) {
                         throw error;
