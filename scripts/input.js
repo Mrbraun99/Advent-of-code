@@ -13,31 +13,44 @@ class Input {
         let rule_index = 0;
 
         function applyRule(rule, line_index, context) {
-            if (rule.key == null) {
+            if (rule.skip != true && !rule.hasOwnProperty("key")) {
                 throw new Error("Rule must define 'key'");
             }
+
+            const key = rule.skip == true ? null : rule.key;
 
             const formatter = rule.format ?? ((input) => input);
             const repeat = rule.repeat ?? Input.UNTIL_EOL;
 
             if (repeat == Input.UNTIL_EOL) {
-                if (rule.key == "skip") {
+                if (rule.skip == true) {
                     return line_index + 1;
                 }
 
-                context[rule.key] = formatter(lines[line_index]);
+                const result = formatter(lines[line_index]);
+                if (key != null) {
+                    context[key] = result;
+                }
+
                 return line_index + 1;
             }
 
             if (repeat == Input.UNTIL_EOF) {
-                if (rule.key == "skip") {
+                if (rule.skip == true) {
                     return lines.length;
                 }
 
-                context[rule.key] = [];
+                if (key != null) {
+                    context[key] = [];
+                }
 
                 while (line_index < lines.length) {
-                    context[rule.key].push(formatter(lines[line_index]));
+                    const result = formatter(lines[line_index]);
+
+                    if (key != null) {
+                        context[key].push(result);
+                    }
+
                     line_index++;
                 }
 
@@ -55,21 +68,27 @@ class Input {
                     throw new Error("Not enough lines left for 'repeat'");
                 }
 
-                if (rule.key == "skip") {
+                if (rule.skip == true) {
                     return line_index + count;
                 }
 
-                context[rule.key] = [];
+                if (key != null) {
+                    context[key] = [];
+                }
 
                 for (let i = 0; i < count; i++) {
-                    context[rule.key].push(formatter(lines[line_index + i]));
+                    const result = formatter(lines[line_index + i]);
+
+                    if (key != null) {
+                        context[key].push(result);
+                    }
                 }
 
                 return line_index + count;
             }
 
-            if (typeof repeat == "object" && repeat.type == "UNTIL") {
-                if (rule.key == "skip") {
+            if (repeat != null && typeof repeat == "object" && repeat.type == "UNTIL") {
+                if (rule.skip == true) {
                     while (line_index < lines.length && !repeat.fn(lines[line_index])) {
                         line_index++;
                     }
@@ -77,10 +96,17 @@ class Input {
                     return line_index;
                 }
 
-                context[rule.key] = [];
+                if (key != null) {
+                    context[key] = [];
+                }
 
                 while (line_index < lines.length && !repeat.fn(lines[line_index])) {
-                    context[rule.key].push(formatter(lines[line_index]));
+                    const result = formatter(lines[line_index]);
+
+                    if (key != null) {
+                        context[key].push(result);
+                    }
+
                     line_index++;
                 }
 
